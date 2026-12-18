@@ -8,8 +8,8 @@
   <title>MotionShelf · 动效模板库</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" href="assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="module" src="app.js?v=2"></script>
 </head>
 <body>
   <header class="top">
@@ -81,11 +81,11 @@
     <form id="local-form">
       <div id="new-media">
         <label id="dropzone">
-          <input type="file" accept="video/mp4,video/webm,video/quicktime,.m4v,.mov" id="file">
+          <input type="file" accept="video/mp4,video/webm,video/quicktime,.m4v,.mov,.mshelf" id="file">
           <span class="drop-hint">
             <svg class="ic"><use href="assets/icons.svg#Upload"/></svg>
-            <b>拖入视频，或点击选择文件</b>
-            <small>MP4、WebM、MOV · 需浏览器支持播放</small>
+            <b>选择视频或导入工程</b>
+            <small>支持拖入 MP4、WebM、MOV 和 .mshelf</small>
           </span>
           <span id="file-info" hidden></span>
         </label>
@@ -97,7 +97,7 @@
       <label id="custom-field" hidden>新分类<input id="custom" maxlength="18" placeholder="输入新的分类"></label>
       <label>说明<input id="description" type="text" maxlength="180" placeholder="描述画面的变化（选填）"></label>
       <label>标签<input id="tags" type="text" maxlength="90" placeholder="用空格或逗号分隔（选填）"></label>
-      <p class="help">仅保存在当前浏览器中。清除网站数据会移除本机模板，请保留原文件。</p>
+      <p class="help">保存在当前浏览器。添加后点“编辑模板”设置可替换图层，或直接导入 .mshelf 工程。请保留原文件。</p>
       <p id="form-error" role="alert" hidden></p>
       <div class="form-actions">
         <button type="button" data-close class="btn secondary">取消</button>
@@ -107,8 +107,8 @@
     <div id="publish" hidden>
       <p>有仓库写入权限的用户可以在 GitHub 上发布视频。发布后，所有访客均可查看和下载原片。</p>
       <ol>
-        <li>准备浏览器可播放的 MP4（H.264）或 WebM。</li>
-        <li>用下方格式命名，系统会自动识别分类和说明。<code>分屏画中画_横向分屏_中间窗口放大.mp4</code></li>
+        <li>上传 MP4、WebM，或包含可编辑图层的 <b>.mshelf</b> 工程。工程内的底片、替换素材和图层都将公开。</li>
+        <li>视频文件可按以下格式命名，工程会沿用自身的分类。<code>分屏画中画_横向分屏_中间窗口放大.mp4</code></li>
         <li>在 GitHub 拖入文件，点击 <b>Commit changes</b> 提交至 main 分支。网站更新后刷新即可看到新模板。</li>
       </ol>
       <p class="help">4K、HEVC 或大文件可用仓库里的「发布模板.command」自动制作网页预览。<a target="_blank" rel="noopener noreferrer" href="https://github.com/asddf09hyy-oss/motion-shelf#发布模板">使用说明 ↗</a></p>

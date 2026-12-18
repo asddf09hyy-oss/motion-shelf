@@ -1,6 +1,7 @@
 [
   {
     "id": "horizontal-multi-window",
+    "motion": "split-trio-v1",
     "title": "横向多窗分屏",
     "description": "三个窗口横向并排，两侧画面逐渐淡出，中间窗口放大至单窗。",
     "category": "分屏画中画",

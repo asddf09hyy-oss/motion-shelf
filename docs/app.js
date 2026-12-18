@@ -1,5 +1,6 @@
+import {fetchJSON, uploaded} from './catalog.js'
 import {initMotion} from './motion.js'
-import {$, $$, icon, esc, clock, mb, categories, parseName, prefs, tell} from './util.js'
+import {$, $$, icon, esc, clock, mb, categories, prefs, tell} from './util.js'
 import {playerHTML, bindPlayer, pauseAll} from './player.js'
 import {readLocal, initEditor} from './editor.js'
 initMotion()
@@ -43,6 +44,7 @@ function stats(i){
   ]
   return values.map(([k,v])=> `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')
 }
+const studioLink = item => 'studio.html?id='+encodeURIComponent(item.id)
 function fullCard(item) {
   const card = document.createElement('article')
   card.className='template'
@@ -59,9 +61,10 @@ function fullCard(item) {
       ${item.tags.length?'<div class="tag-row">'+item.tags.map(t=>'<button class="tag">'+esc(t)+'</button>').join('')+'</div>':''}
       <dl class="stats">${stats(item)}</dl>
       <div class="actions">
-        <a class="btn primary" download="${esc(item.filename)}" href="${esc(item.original)}">${icon('Download')}下载原片</a>
-        ${item.local ? '<button class="btn secondary edit">'+icon('Pencil')+'编辑</button><button class="icon-btn remove" aria-label="移除本机模板" title="移除本机模板">'+icon('Trash2')+'</button>'
-          : '<button class="btn secondary share">'+icon('Link2')+'复制链接</button>'}
+        <a class="btn primary use-motion" href="${studioLink(item)}">${icon('SquarePen')}编辑模板</a>
+        <a class="btn secondary" download="${esc(item.filename)}" href="${esc(item.original)}">${icon('Download')}${item.blueprint?'下载预览':'下载原片'}</a>
+        ${item.local ? '<button class="icon-btn edit" title="编辑资料" aria-label="编辑资料">'+icon('Pencil')+'</button><button class="icon-btn remove" aria-label="移除本机模板" title="移除本机模板">'+icon('Trash2')+'</button>'
+          : '<button class="icon-btn share" title="复制链接" aria-label="复制链接">'+icon('Link2')+'</button>'}
       </div>
     </section>`
   bindPlayer(card,item,()=> $('.stats',card).innerHTML=stats(item))
@@ -96,6 +99,7 @@ function tile(item) {
     <div class="tile-summary">
       <div><button class="title">${esc(item.title)}</button>
       <p>${[item.category, item.local?'本机':'',item.width>=3840?'4K':(item.width?item.height+'p':''),item.fps?item.fps+' fps':''].filter(Boolean).map(esc).join('　·　')}</p></div>
+      <a class="tile-edit" aria-label="编辑模板" title="编辑模板" href="${studioLink(item)}">${icon('SquarePen')}编辑</a>
       ${heart(item)}
     </div>`
   const video=$('video',card), cover=$('.cover',card)
@@ -277,18 +281,6 @@ new ResizeObserver(([entry])=>{
   if (prevWidth!==w) {filterBar();prevWidth=w}
 }).observe($('#filters'))
 
-async function fetchJSON(file) {
-  const res=await fetch(file,{cache:'no-cache'})
-  if(!res.ok)throw new Error('未能读取 '+file)
-  return res.json()
-}
-async function uploaded() {
-  const list=await fetchJSON('uploads.json')
-  return list.map(({filename,path,date})=>{
-    const original=path.split('/').map(encodeURIComponent).join('/')
-    return {...parseName(filename),filename,id:'upload-'+path,date,tags:[],preview:original+'#t=0.05',original}
-  })
-}
 async function main() {
   editor=initEditor(availableCategories,(updated,removedId)=>{
     const old=items.find(i=>i.id===removedId)
@@ -304,6 +296,7 @@ async function main() {
   })
   const [base,extras,local]=await Promise.allSettled([fetchJSON('library.json'),uploaded(),readLocal()])
   items=[...local.value??[],...base.value??[],...extras.value??[]]
+  if(extras.value?.failed)tell('有工程读取失败，请检查文件或网络。')
   if(base.status==='rejected' || (extras.status==='rejected' && location.hostname.endsWith('github.io'))) tell('部分公开模板加载失败，请刷新重试')
   if(local.status==='rejected')tell('无法访问本机存储，仍可浏览公开模板')
   filterBar()

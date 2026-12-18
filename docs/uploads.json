@@ -7,7 +7,7 @@ layout: null
   {%- assign extension = file.extname | downcase -%}
   {%- assign prefix = file.path | slice: 0, 9 -%}
   {%- if prefix == '/uploads/' -%}
-    {%- if extension == '.mp4' or extension == '.webm' or extension == '.mov' or extension == '.m4v' -%}
+    {%- if extension == '.mp4' or extension == '.webm' or extension == '.mov' or extension == '.m4v' or extension == '.mshelf' -%}
       {%- unless first_item -%},{%- endunless -%}
       {"path":{{ file.path | remove_first: '/' | jsonify }},"filename":{{ file.name | jsonify }},"date":{{ file.modified_time | date_to_xmlschema | jsonify }}}
       {%- assign first_item = false -%}

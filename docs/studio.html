@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101012">
+  <title>编辑模板 · MotionShelf</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="studio/studio.css">
+  <script type="module" src="studio/main.js"></script>
+</head>
+<body class="studio-page">
+<header class="studio-bar">
+  <a class="back" href="./" aria-label="返回模板库" title="返回模板库"><i data-icon="ArrowLeft"></i><img src="assets/mark.svg" alt=""><span>模板库</span></a>
+  <i class="sep"></i>
+  <h1 id="project-title">编辑模板</h1>
+  <div id="status" role="status">正在加载…</div>
+  <div class="spacer"></div>
+  <div class="history">
+    <button id="undo" class="icon-btn" title="撤销 (⌘ Z)" aria-label="撤销" disabled><i data-icon="Undo2"></i></button>
+    <button id="redo" class="icon-btn" title="重做 (⇧ ⌘ Z)" aria-label="重做" disabled><i data-icon="Redo2"></i></button>
+  </div>
+  <button class="btn secondary" id="backup" disabled title="下载可继续编辑的工程"><i data-icon="FileDown"></i>下载工程</button>
+  <button class="btn primary" id="render" disabled><i data-icon="Download"></i>导出视频</button>
+</header>
+
+<div class="studio-load" role="status"><span class="spin"></span><p>正在载入模板…</p></div>
+<main class="desk" hidden>
+  <div class="stage-column">
+    <section class="preview">
+      <div class="preview-bar">
+        <strong>画面预览</strong>
+        <span class="technical"></span>
+        <div class="spacer"></div>
+        <button class="compare" id="compare" aria-pressed="false" title="切换原片与编辑效果"><i data-icon="Eye"></i><span>查看原片</span></button>
+      </div>
+      <div id="screen">
+        <div class="board">
+          <canvas id="scene" width="1920" height="1080" aria-label="模板实时预览"></canvas>
+          <div id="selection" hidden>
+            <span class="knob" data-corner="tl"></span><span class="knob" data-corner="tr"></span>
+            <span class="knob" data-corner="bl"></span><span class="knob" data-corner="br"></span>
+          </div>
+          <span class="source-tip" hidden>原片</span>
+        </div>
+      </div>
+      <div class="playbar">
+        <div class="timer"><b id="time">00:00.00</b><span>/</span><span id="duration"></span></div>
+        <div class="transport">
+          <button id="prev" aria-label="上一帧" title="上一帧 (←)" class="icon-btn"><i data-icon="ChevronFirst"></i></button>
+          <button id="play" aria-label="播放" title="播放 (空格)" class="icon-btn"><i data-icon="Play"></i></button>
+          <button id="next" aria-label="下一帧" title="下一帧 (→)" class="icon-btn"><i data-icon="ChevronLast"></i></button>
+        </div>
+        <div class="sound-tools">
+          <button id="mute" class="icon-btn" title="预览静音" aria-label="预览静音"><i data-icon="Volume2"></i></button>
+          <button id="loop" class="icon-btn" title="循环播放" aria-label="循环播放" aria-pressed="true"><i data-icon="Repeat"></i></button>
+          <button id="full" class="icon-btn" title="全屏" aria-label="全屏"><i data-icon="Maximize"></i></button>
+        </div>
+      </div>
+    </section>
+    <section class="timeline">
+      <div class="timeline-head"><strong>时间轴</strong><span id="frame"></span><div class="spacer"></div>
+        <label class="keep"><input type="checkbox" id="sound" checked>保留原声</label>
+      </div>
+      <div class="tracks">
+        <div class="track-names">
+          <div><i data-icon="Film"></i><span>画面</span></div>
+          <div id="second-track"><i data-icon="Type"></i><span>字幕</span></div>
+        </div>
+        <div class="lanes">
+          <div id="ticks"></div>
+          <div id="shots"></div>
+          <div id="cue-track"></div>
+          <span id="needle"></span>
+          <input id="scrubber" type="range" aria-label="时间轴" min="0" max="7" value="0" step=".001">
+        </div>
+      </div>
+    </section>
+  </div>
+  <aside class="properties">
+    <div class="panel-tabs">
+      <button id="replace-tab" aria-pressed="true"><i data-icon="Layers"></i>替换内容</button>
+      <button id="layer-tab" aria-pressed="false"><i data-icon="Plus"></i>自定义图层</button>
+    </div>
+    <div class="panel-scroll">
+      <div id="replace-panel">
+        <section>
+          <div class="section-title"><h2>画面素材</h2><span>点击换图或视频</span></div>
+          <div class="slots"></div>
+          <div id="crop-tools" hidden></div>
+        </section>
+        <section>
+          <div class="section-title"><h2>窗口署名</h2><span class="locked"><i data-icon="LockKeyhole"></i>动效已锁定</span></div>
+          <div class="rows" id="names"></div>
+        </section>
+        <section>
+          <div class="section-title"><h2>底部字幕</h2><span>点击文字定位画面</span></div>
+          <div class="rows" id="captions"></div>
+        </section>
+        <section>
+          <div class="section-title"><h2>逐字标题</h2><span>最多 4 个字</span></div>
+          <div class="rows" id="keyword"></div>
+        </section>
+      </div>
+      <div id="layer-panel" hidden>
+        <section class="create">
+          <div class="section-title"><h2>添加图层</h2></div>
+          <div class="create-buttons">
+            <button class="btn secondary" id="add-text"><i data-icon="Type"></i>文字</button>
+            <button class="btn secondary" id="add-media"><i data-icon="ImagePlus"></i>图片或视频</button>
+          </div>
+          <div id="stack"></div>
+        </section>
+        <div id="layer-controls"></div>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <button id="revert"><i data-icon="RotateCcw"></i>还原模板</button>
+      <button id="save-project"><i data-icon="Save"></i>保存草稿</button>
+    </div>
+  </aside>
+</main>
+<input type="file" id="picker" accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime,.m4v" hidden>
+<dialog id="export" class="modal">
+  <div class="dialog-head"><h2 id="export-title">导出视频</h2><button class="icon-btn" id="dismiss" aria-label="关闭"><i data-icon="X"></i></button></div>
+  <div class="job-summary"><canvas id="still"></canvas><div><strong id="job-name"></strong><p id="job-info"></p></div></div>
+  <p id="job-message"></p>
+  <label class="keep" id="export-choice"><input type="checkbox" id="export-sound">保留底片原声</label>
+  <div id="progress" hidden><progress value="0" max="1"></progress><span>0%</span></div>
+  <div class="form-actions"><button id="cancel-job" class="btn secondary">取消</button><button id="run-job" class="btn primary">开始导出</button></div>
+</dialog>
+<dialog class="modal" id="revert-check">
+  <h2>还原模板？</h2><p>将恢复初始画面和文字，并清除你添加的图层。还原后也可以撤销。</p>
+  <form method="dialog" class="form-actions"><button value="cancel" class="btn secondary">取消</button><button value="ok" class="btn primary">还原</button></form>
+</dialog>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

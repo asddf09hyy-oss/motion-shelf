@@ -1,4 +1,5 @@
 import { $, esc, parseName, mb, tell } from './util.js'
+import {unpack,draft} from './studio/project.js'
 import {pauseAll} from './player.js'
 
 // Store blobs locally, never in the public catalog or browser preference strings.
@@ -122,11 +123,30 @@ export function initEditor(categories, onChange){
     info.hidden=false
     info.textContent='正在读取视频…'
     try {
-      if(!/\.(mp4|mov|webm|m4v)$/i.test(videoFile.name)) throw new Error('请选择 MP4、WebM 或 MOV 视频')
-      const data=await inspect(videoFile)
+      const portable=/\.mshelf$/i.test(videoFile.name)
+      if(!portable&&!/\.(mp4|mov|webm|m4v)$/i.test(videoFile.name)) throw new Error('请选择视频或 .mshelf 工程。')
+      const embedded=portable?await unpack(videoFile):null
+      const data=await inspect(embedded?.file||videoFile)
+      // Re-importing the exact reference clip reuses its registered timing.
+      if(!embedded && [8441305,1985855].includes(data.size) && crypto.subtle) {
+        const bytes=await crypto.subtle.digest('SHA-256',await videoFile.arrayBuffer())
+        const sum=Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('')
+        if(['0ecf38f364d92950bb389bc1204dbeb1a2e95777c49f2485ddb03945e81ef87c',
+            '154555592e5ec6a66a460e235d1ebdb14caec4550f6799fb191674bfb9f56a20'].includes(sum)){
+          data.motion='split-trio-v1'
+          data.fps=30
+        }
+      }
+      if(embedded){
+        data.templateFile=embedded.templateFile
+        data.blueprint=embedded.blueprint
+        data.fps=embedded.fps
+        data.filename=embedded.title.replace(/[\\/:*?"<>|]/g,'_')+'-预览.'+(data.file.type==='video/webm'?'webm':'mp4')
+      }
       if(key!==revision)return
       media=data
-      const derived=parseName(data.filename)
+      const derived=embedded||parseName(data.filename)
+      tags.value=derived.tags?.join('，')||''
       title.value=derived.title.slice(0,70)
       desc.value=derived.description.slice(0,180)
       options(derived.category)
@@ -169,6 +189,7 @@ export function initEditor(categories, onChange){
       if(dialog.returnValue!=='delete')return
       try {
         await transaction('delete',item.id)
+        await draft(item.id,null).catch(()=>{})
         onChange(null,item.id)
         tell('已移除本机模板')
       } catch {tell('移除失败，请重试')}
