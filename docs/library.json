@@ -1,0 +1,19 @@
+[
+  {
+    "id": "horizontal-multi-window",
+    "title": "横向多窗分屏",
+    "description": "三个窗口横向并排，两侧画面逐渐淡出，中间窗口放大至单窗。",
+    "category": "分屏画中画",
+    "tags": ["多窗口", "中心放大", "画面收束"],
+    "filename": "04_横向多窗分屏_中间窗口放大收束单窗.mp4",
+    "width": 3840,
+    "height": 2160,
+    "duration": 6.733333,
+    "fps": 30,
+    "size": 8441305,
+    "date": "2026-12-18T09:10:00Z",
+    "poster": "media/horizontal-multi-window/cover.jpg",
+    "preview": "media/horizontal-multi-window/preview.mp4",
+    "original": "media/horizontal-multi-window/original.mp4"
+  }
+]
